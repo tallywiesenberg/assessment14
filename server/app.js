@@ -6,6 +6,7 @@ const cors = require('cors');
 const http = require('http');
 const bodyParser = require('body-parser');
 const config = require('./config/config');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 require('dotenv').config();
 
 const app = express();
@@ -34,7 +35,8 @@ app.use('/api/auth', auth);
 app.use('/api/common', common);
 app.use('/api/property', property);
 app.use('/api/email', email);
-
+app.use(notFound);
+app.use(errorHandler);
 const PORT = process.env.PORT || 5001;
 
 server.listen(PORT, () => {
