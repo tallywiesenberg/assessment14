@@ -1,11 +1,13 @@
 const mongoose = require('mongoose');
 var Grid = require('gridfs-stream');
+const path = require('path');
+const { Readable } = require('stream');
 
 const helpers = require('../providers/helper');
 var propertyType = require('../models/propertyTypes');
 var Property = require('../models/property');
 
-var gfs;
+let gfs;
 var conn = mongoose.connection;
 conn.on('connected', () => {
   gfs = Grid(conn.db, mongoose.mongo);
@@ -38,8 +40,25 @@ module.exports = {
   addNewProperty: async (req, res) => {
     let imgs = [];
     try {
-      if (req.files && req.files.length)
-        req.files.forEach(ele => imgs.push(ele.filename))
+      if (!gfs) {
+        return res.status(500).json({ message: 'File storage is not ready' });
+      }
+      if (req.files && req.files.length) {
+        const uploadPromises = req.files.map((file) => {
+          return new Promise((resolve, reject) => {
+            const ext = path.extname(file.originalname || '');
+            const filename = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
+            const writeStream = gfs.createWriteStream({
+              filename,
+              content_type: file.mimetype
+            });
+            writeStream.on('close', () => resolve(filename));
+            writeStream.on('error', reject);
+            Readable.from(file.buffer).pipe(writeStream);
+          });
+        });
+        imgs = await Promise.all(uploadPromises);
+      }
       var slug = await helpers.slugGenerator(req.body.title, 'title', 'property');
       req.body.slug = slug;
       req.body.type = req.body.Proptype;

@@ -39,15 +39,15 @@ module.exports = {
     } else res.status(400).json({ message: "Provide all Credentials" });
   },
   userRegistration: (req, res) => {
-    users = new userM();
+    const users = new userM();
     users.fname = req.body.fname;
-    users.lname = req.body.lName;
+    users.lname = req.body.lname;
     users.email = req.body.email;
     users.phoneNo = req.body.phoneNo;
     users.state = req.body.state;
     users.city = req.body.city;
     users.pincode = req.body.pincode;
-    users.userType = req.body.user_type;
+    users.userType = req.body.userType;
     users.createdOn = new Date();
 
     bcrypt.hash(req.body.password, 10, function (err, hash) {
