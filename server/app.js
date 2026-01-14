@@ -1,10 +1,8 @@
 const express = require('express');
 const path = require('path');
 const mongoose = require('mongoose');
-const morgan = require('morgan');
 const cors = require('cors');
 const http = require('http');
-const bodyParser = require('body-parser');
 const config = require('./config/config');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 require('dotenv').config();
@@ -28,7 +26,19 @@ const common = require('./routes/common');
 const property = require('./routes/property');
 const email = require('./routes/email');
 
+mongoose.connect(config.localDB, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true
+}).then(() => {
+  console.log('MongoDB connected');
+}).catch((err) => {
+  console.error('MongoDB connection error:', err.message);
+});
+
 app.get('/', (req, res) => { res.status(200).send('Success'); });
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/user', users);
 app.use('/api/auth', auth);
